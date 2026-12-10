@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="robots" content="noindex">
+<title>Reset password · BREEZE+x</title>
+<style>
+:root{--bg:#09090b;--panel:#121215;--raise:#1b1b20;--text:#f2f2f4;--muted:#8c8c96;--line:#26262c;--accent:#ff4fe3;--accent2:#d400b4;--bad:#ff7a8a;--ok:#6be39a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 60% at 50% 0,#2a0f2e 0,var(--bg) 60%) fixed;color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:20px 14px;min-height:100dvh}
+.card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px #0008}
+.brand{font-size:20px;font-weight:800;letter-spacing:.01em;text-align:center}
+.brand i{font-style:normal;color:var(--accent)}
+h1{margin:0;font-size:20px;text-align:center}
+p{margin:0;color:var(--muted);font-size:14px;text-align:center}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.field{position:relative}
+input{width:100%;font:inherit;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 12px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border:0;background:none;color:var(--muted);border-radius:10px;cursor:pointer;font-size:16px}
+button.main,a.main{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;padding:13px;border-radius:12px;border:1px solid transparent;cursor:pointer;color:#fff;background:linear-gradient(180deg,var(--accent),var(--accent2));box-shadow:0 3px 0 #7d0068}
+button.main:disabled{opacity:.5;cursor:default}
+button.ghost{width:100%;font:inherit;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--text);cursor:pointer}
+.meter{height:6px;border-radius:9px;background:#2c2c33;overflow:hidden}
+.meter b{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.hint{font-size:12.5px;color:var(--muted);min-height:18px}
+.msg{font-size:13.5px;min-height:20px;text-align:center}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.icon{font-size:40px;text-align:center;line-height:1}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #2c2c33;border-top-color:var(--accent);margin:8px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}.meter b{transition:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">BREEZE<i>+x</i></div>
+
+  <!-- 1. checking the link -->
+  <section id="vLoad">
+    <div class="spin" role="status" aria-label="Checking your link"></div>
+    <p>Checking your reset link…</p>
+  </section>
+
+  <!-- 2. choose a new password -->
+  <form id="vForm" hidden novalidate>
+    <h1>Choose a new password</h1>
+    <p id="who"></p>
+    <div style="height:14px"></div>
+    <div>
+      <label for="pw1">New password</label>
+      <div class="field">
+        <input id="pw1" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+        <button type="button" class="eye" id="eye" aria-label="Show password">👁</button>
+      </div>
+      <div class="meter" style="margin-top:8px"><b id="bar"></b></div>
+      <div class="hint" id="strength"></div>
+    </div>
+    <div>
+      <label for="pw2">Confirm new password</label>
+      <div class="field"><input id="pw2" type="password" autocomplete="new-password" placeholder="Type it again"></div>
+    </div>
+    <div class="msg" id="fMsg" role="alert"></div>
+    <button class="main" id="go" type="submit">Update password</button>
+  </form>
+
+  <!-- 3. done -->
+  <section id="vDone" hidden>
+    <div class="icon">✅</div>
+    <h1 style="margin-top:10px">Password updated</h1>
+    <p style="margin:8px 0 16px">You're all set. Taking you back to BREEZE+x…</p>
+    <a class="main" id="home" href="index.html">Continue now</a>
+  </section>
+
+  <!-- 4. bad / expired link: ask for a new one -->
+  <section id="vBad" hidden>
+    <div class="icon">⏳</div>
+    <h1 style="margin-top:10px">Link invalid or expired</h1>
+    <p style="margin:8px 0 14px">Reset links work once and expire after a while. Enter your email to get a fresh one.</p>
+    <div>
+      <label for="rEmail">Email</label>
+      <input id="rEmail" type="email" autocomplete="username" placeholder="you@example.com" style="padding-right:12px">
+    </div>
+    <div class="msg" id="rMsg" role="alert"></div>
+    <button class="main" id="rGo" type="button">Send new reset link</button>
+    <div style="height:8px"></div>
+    <a class="ghost" href="index.html" style="display:block;text-align:center;text-decoration:none;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--text)">Back to site</a>
+  </section>
+
+  <!-- setup problem -->
+  <section id="vCfg" hidden>
+    <h1>Not configured</h1>
+    <p>Fill in your Supabase URL and anon key in <b>reset-password.html</b> (the CFG block near the bottom).</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+/* ---- CONFIG: same values as in index.html ---- */
+const CFG={
+  url:"https://xsvdkfxyzewrwydibwnr.supabase.co",
+  anonKey:"sb_publishable_aetUvQCQg8aO0x4UyVPFtQ_r2jKa5En",
+  homePage:"index.html",   // where to send people after the password is changed
+  redirectAfter:3500       // ms
+};
+/* ---------------------------------------------- */
+const $=id=>document.getElementById(id);
+const views=["vLoad","vForm","vDone","vBad","vCfg"];
+const show=id=>views.forEach(v=>$(v).hidden=v!==id);
+
+/* read what the email link brought us here with, BEFORE supabase-js cleans the URL */
+const RAW=location.hash+"&"+location.search;
+const linkError=/[#&?]error(_code|_description)?=/.test(RAW);
+const hasToken=/[#&?](access_token|code|token_hash)=/.test(RAW);
+
+if(!CFG.url||!CFG.anonKey||CFG.url.indexOf("YOUR_")===0||!window.supabase){show("vCfg");return}
+
+const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:async(n,t,fn)=>await fn()}
+});
+
+let ready=false,done=false;
+function openForm(session){
+  if(ready||done)return;ready=true;
+  const em=session&&session.user&&session.user.email;
+  $("who").textContent=em?"for "+em:"";
+  show("vForm");$("pw1").focus();
+  try{history.replaceState(null,"",location.pathname)}catch(e){} /* hide the token from the address bar */
+}
+function openBad(){if(ready||done)return;show("vBad")}
+
+/* Supabase fires PASSWORD_RECOVERY when it has verified the link in the URL */
+sb.auth.onAuthStateChange((evt,session)=>{
+  if(evt==="PASSWORD_RECOVERY"&&session)setTimeout(()=>openForm(session),0);
+});
+
+/* decide what to show */
+(async function init(){
+  if(linkError){openBad();return}
+  if(!hasToken){ /* page opened directly, not from an email */
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session)openForm(data.session);else openBad();
+    return;
+  }
+  /* give supabase-js a moment to exchange the token, then fall back */
+  setTimeout(async()=>{
+    if(ready||done)return;
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session)openForm(data.session);else openBad();
+  },3500);
+})();
+
+/* ---------- password UI ---------- */
+$("eye").onclick=()=>{
+  const t=$("pw1").type==="password"?"text":"password";
+  $("pw1").type=t;$("pw2").type=t;
+  $("eye").setAttribute("aria-label",t==="text"?"Hide password":"Show password");
+};
+function score(p){
+  let s=0;if(p.length>=6)s++;if(p.length>=10)s++;
+  if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;
+  if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
+  return Math.min(4,s);
+}
+$("pw1").addEventListener("input",()=>{
+  const p=$("pw1").value,s=p?score(p):0;
+  $("bar").style.width=(s/4*100)+"%";
+  $("bar").style.background=["#ff7a8a","#ff7a8a","#ffb44a","#9be36b","#6be39a"][s];
+  $("strength").textContent=p?["Too weak","Weak","Okay","Good","Strong"][s]:"";
+});
+
+function errText(e){
+  const m=(e&&e.message||"").toLowerCase();
+  if(m.includes("same")&&m.includes("password"))return "Your new password must be different from the old one.";
+  if(m.includes("at least")||m.includes("weak")||m.includes("short"))return "Password must be at least 6 characters.";
+  if(m.includes("session")||m.includes("jwt")||m.includes("expired")||m.includes("not authenticated"))return "This link has expired. Request a new one.";
+  if(m.includes("rate")||m.includes("too many"))return "Too many attempts. Wait a minute and try again.";
+  if(m.includes("fetch")||m.includes("network"))return "Network error. Check your connection.";
+  return e&&e.message?e.message:"Something went wrong. Try again.";
+}
+
+$("vForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const a=$("pw1").value,b=$("pw2").value,m=$("fMsg");
+  m.className="msg";m.textContent="";
+  if(a.length<6){m.className="msg bad";m.textContent="Password must be at least 6 characters.";return}
+  if(a!==b){m.className="msg bad";m.textContent="The two passwords don't match.";return}
+  $("go").disabled=true;$("go").textContent="Updating…";
+  try{
+    const {error}=await sb.auth.updateUser({password:a});
+    if(error)throw error;
+    done=true;
+    show("vDone");
+    $("home").href=CFG.homePage;
+    setTimeout(()=>{location.href=CFG.homePage},CFG.redirectAfter);
+  }catch(e){
+    m.className="msg bad";m.textContent=errText(e);
+    if(/expired|request a new/i.test(m.textContent)){setTimeout(()=>{ready=false;openBad()},1600)}
+  }
+  $("go").disabled=false;$("go").textContent="Update password";
+});
+
+/* ---------- ask for a new link ---------- */
+let next=0;
+$("rGo").onclick=async()=>{
+  const em=$("rEmail").value.trim(),m=$("rMsg");
+  m.className="msg";m.textContent="";
+  if(!/^\S+@\S+\.\S+$/.test(em)){m.className="msg bad";m.textContent="Enter a valid email.";return}
+  const left=Math.ceil((next-Date.now())/1000);
+  if(left>0){m.className="msg bad";m.textContent="Wait "+left+" sec before requesting another email.";return}
+  $("rGo").disabled=true;
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  $("rGo").disabled=false;
+  if(error){m.className="msg bad";m.textContent=errText(error);return}
+  next=Date.now()+60000;
+  m.className="msg ok";m.textContent="If that email has an account, a new link is on its way. Check spam too.";
+};
+})();
+</script>
+</body>
+</html>
